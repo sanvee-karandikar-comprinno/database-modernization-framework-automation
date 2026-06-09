@@ -1,0 +1,5 @@
+pyodbc>=5.1.0
+mysql-connector-python>=9.0.0
+psycopg2-binary>=2.9.9
+setuptools>=70.0.0
+wheel>=0.43.0
