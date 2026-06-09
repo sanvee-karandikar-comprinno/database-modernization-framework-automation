@@ -26,15 +26,75 @@ from engine import (
     Validator,
 )
 
+# =============================================================================
+# SOURCE DATABASE CONFIGURATION (SQL SERVER)
+# =============================================================================
+#
+# IMPORTANT:
+# Update these values according to your local SQL Server installation.
+#
+# Example SQL Server instances:
+#   localhost
+#   localhost\SQLEXPRESS
+#   DESKTOP-ABC123\SQLEXPRESS
+#   SERVER01\MSSQLSERVER
+#
+# To find your SQL Server instance:
+#   SQL Server Configuration Manager
+#   OR
+#   SELECT @@SERVERNAME;
+#
+# Common SQL Server port:
+#   1433
+#
+# Authentication:
+#   Update username and password according to your environment.
+#
+# Example:
+#   "user": "sa"
+#   "password": "StrongPassword123!"
+#
+# Database:
+#   Change the source database name if not using AdventureWorks2025.
+# =============================================================================
+
 MSSQL_CONFIG: dict = {
     "driver": "{ODBC Driver 17 for SQL Server}",
-    "server": "LAPTOP-1SBKHLDN\\SQLEXPRESS",
+    "server": "LAPTOP-1SBKHLDN\\SQLEXPRESS", 
     "port": 1433,
     "database": "AdventureWorks2025",
     "user": "localhost",
     "password": "1234",
     "trust_server_certificate": "yes",
 }
+
+# =============================================================================
+# TARGET DATABASE CONFIGURATION
+# =============================================================================
+#
+# IMPORTANT:
+# Update host, port, username, password and database names according
+# to your MySQL and PostgreSQL installations.
+#
+# MySQL Defaults:
+#   Host: localhost
+#   Port: 3306
+#
+# PostgreSQL Defaults:
+#   Host: localhost
+#   Port: 5432
+#
+# Example:
+#   MySQL:
+#       user=root
+#       password=your_password
+#
+#   PostgreSQL:
+#       user=postgres
+#       password=your_password
+#
+# The migration engine will create and populate the specified database.
+# =============================================================================
 
 TARGET_CONFIGS: dict[str, dict] = {
     "mysql": {
@@ -103,6 +163,20 @@ def _make_logger(out_dir: str) -> logging.Logger:
 
     return logger
 
+# =============================================================================
+# SQL SERVER CONNECTION FACTORY
+# =============================================================================
+#
+# Creates a reusable source connection to SQL Server.
+#
+# If connection errors occur:
+#   1. Verify SQL Server service is running.
+#   2. Verify server name.
+#   3. Verify port number.
+#   4. Verify SQL authentication credentials.
+#   5. Verify TCP/IP is enabled.
+#   6. Verify firewall rules allow SQL Server access.
+# =============================================================================
 
 def open_mssql_connection(log: logging.Logger):
     conn_str = (
@@ -213,6 +287,30 @@ def write_validation_report(
 
     return report_path
 
+# =============================================================================
+# TARGET MIGRATION PIPELINE
+# =============================================================================
+#
+# Migration Flow:
+#
+# 1. Connect to source SQL Server
+# 2. Connect to target database
+# 3. Remap source datatypes
+# 4. Create schemas/tables
+# 5. Migrate data
+# 6. Apply constraints
+# 7. Create indexes
+# 8. Deploy views
+# 9. Deploy functions
+# 10. Deploy procedures
+# 11. Deploy triggers
+# 12. Validate migrated data
+# 13. Generate migration report
+#
+# Supported Targets:
+#   - MySQL
+#   - PostgreSQL
+# =============================================================================
 
 def run_pipeline_for(
     dialect: str,
